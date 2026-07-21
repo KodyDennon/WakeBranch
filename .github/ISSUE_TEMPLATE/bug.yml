@@ -1,0 +1,51 @@
+name: Bug report
+description: Report reproducible WakeBranch behavior
+title: "[Bug]: "
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: Do not include credentials, private source code, or sensitive paths.
+  - type: input
+    id: version
+    attributes:
+      label: WakeBranch version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: macos
+    attributes:
+      label: macOS version and Mac architecture
+      placeholder: macOS 15.5, Apple silicon
+    validations:
+      required: true
+  - type: input
+    id: editor
+    attributes:
+      label: Editor build
+      placeholder: Visual Studio Code Stable 1.x
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Reproduction steps
+      description: Include what you expected and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: assertions
+    attributes:
+      label: Power assertion evidence
+      description: Paste only the WakeBranch-related line from `pmset -g assertions`, if available.
+      render: shell
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I confirmed this is automatic idle sleep, not lid-close or manual sleep.
+          required: true
+        - label: I removed private or sensitive information from this report.
+          required: true
