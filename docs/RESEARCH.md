@@ -39,9 +39,10 @@ macOS System Settings.
 
 Apple's frictionless direct-distribution path uses a paid Developer ID
 Application signature and notarization. WakeBranch is intentionally distributed
-without that paid identity: tagged releases are ad-hoc signed, checksummed, and
-attested by GitHub. macOS can therefore require the user to approve the app in
-Privacy & Security before first launch. Apple documents this manual override
+without that paid identity: tagged releases are installable DMGs containing an
+ad-hoc-signed app, plus a checksum and GitHub provenance. macOS can therefore
+require the user to approve the app in Privacy & Security or remove its
+quarantine attribute before first launch. Apple documents the manual override
 for apps from unknown developers.
 
 - [Signing Mac software with Developer ID — Apple Developer](https://developer.apple.com/developer-id/)
@@ -95,6 +96,7 @@ than general trigger engines by activating only for supported editor builds.
 - Hold no assertion when the editor is absent or watching is paused.
 - Require no protected permissions or privileged helper.
 - Keep the app offline and dependency-free.
-- Publish reproducible, ad-hoc-signed releases with checksums and provenance.
+- Publish reproducible DMGs containing the ad-hoc-signed universal app, an
+  Applications shortcut, checksums, and provenance.
 - State the missing Apple identity and first-launch warning plainly.
 - Use original branding and a plain compatibility disclaimer.

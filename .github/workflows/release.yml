@@ -60,10 +60,10 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: ./scripts/package-release.sh
 
-      - name: Attest release archive
+      - name: Attest release disk image
         uses: actions/attest-build-provenance@0f67c3f4856b2e3261c31976d6725780e5e4c373 # v4.1.1
         with:
-          subject-path: build/dist/WakeBranch-${{ steps.version.outputs.value }}-macos-universal.zip
+          subject-path: build/dist/WakeBranch-${{ steps.version.outputs.value }}-macos-universal.dmg
 
       - name: Publish GitHub release
         env:
@@ -71,8 +71,8 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "build/dist/WakeBranch-$VERSION-macos-universal.zip#WakeBranch for macOS (Apple silicon + Intel)" \
-            "build/dist/WakeBranch-$VERSION-macos-universal.zip.sha256#SHA-256 checksum" \
+            "build/dist/WakeBranch-$VERSION-macos-universal.dmg#WakeBranch installer for macOS (Apple silicon + Intel)" \
+            "build/dist/WakeBranch-$VERSION-macos-universal.dmg.sha256#SHA-256 checksum" \
             --verify-tag \
             --generate-notes \
             --notes "WakeBranch is free, open-source software. This build is ad-hoc signed and is not Apple-notarized, so macOS may ask you to approve it in System Settings > Privacy & Security. Verify the checksum and GitHub provenance before opening it, or build directly from source." \

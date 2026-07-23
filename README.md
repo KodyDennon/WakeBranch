@@ -26,19 +26,27 @@ display lit, or install a privileged helper.
 
 ## Install
 
-Download the universal `.zip` and `.sha256` file from
+Download the universal `.dmg` installer and `.sha256` file from
 [GitHub Releases](https://github.com/KodyDennon/WakeBranch/releases), then verify
-the checksum before opening it:
+the checksum:
 
 ```sh
-shasum -a 256 -c WakeBranch-1.0.0-macos-universal.zip.sha256
+shasum -a 256 -c WakeBranch-1.0.0-macos-universal.dmg.sha256
+```
+
+Open the DMG and drag **WakeBranch** onto the **Applications** shortcut. Because
+the app is free and intentionally not Apple-notarized, macOS may block its first
+launch. After verifying the checksum and trusting the source, allow and open it
+from Terminal:
+
+```sh
+sudo xattr -dr com.apple.quarantine /Applications/WakeBranch.app
+open /Applications/WakeBranch.app
 ```
 
 WakeBranch is free and open source, and release builds are intentionally not
-Developer ID-signed or Apple-notarized. On first launch, macOS may block the
-app as coming from an unidentified developer. After verifying the checksum and
-repository provenance, use **System Settings → Privacy & Security → Open
-Anyway** if you trust the build.
+Developer ID-signed or Apple-notarized. The terminal command above removes only
+the downloaded-app quarantine attribute; use it only after verifying the release.
 
 You can also build and install directly from source:
 
@@ -83,7 +91,7 @@ bundle verification, SHA-256 generation, and GitHub artifact attestation. The
 app receives a local ad-hoc code signature so macOS can verify its bundle has
 not changed, but that signature does not identify an Apple-registered developer.
 
-CI also packages an ad-hoc-signed `WakeBranch-ci.zip` artifact on every push to
+CI also packages an ad-hoc-signed `WakeBranch-ci-macos-universal.dmg` artifact on every push to
 `main`, pull request, or manual workflow run. Version tags publish the permanent
 release download; see [the release runbook](docs/RELEASING.md).
 

@@ -21,7 +21,7 @@ notarization service. macOS therefore identifies downloaded releases as coming
 from an unknown developer and may require explicit approval in Privacy &
 Security before first launch.
 
-Every release archive is still protected by:
+Every release disk image is still protected by:
 
 - a build from the public tagged commit in GitHub Actions;
 - an ad-hoc code signature that detects changes inside the app bundle;

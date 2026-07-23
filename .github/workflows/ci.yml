@@ -47,13 +47,17 @@ jobs:
           plutil -lint build/WakeBranch.app/Contents/Info.plist
           plutil -lint build/WakeBranch.app/Contents/Resources/PrivacyInfo.xcprivacy
 
-      - name: Package CI artifact
-        run: ditto -c -k --keepParent build/WakeBranch.app WakeBranch-ci.zip
+      - name: Package CI disk image
+        env:
+          VERSION: ci
+        run: ./scripts/package-release.sh
 
       - name: Upload CI artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: WakeBranch-${{ github.sha }}
-          path: WakeBranch-ci.zip
+          path: |
+            build/dist/WakeBranch-ci-macos-universal.dmg
+            build/dist/WakeBranch-ci-macos-universal.dmg.sha256
           if-no-files-found: error
           retention-days: 14

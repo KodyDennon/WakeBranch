@@ -7,12 +7,14 @@ does not require an Apple Developer Program membership or Apple secrets.
 ## What users can download
 
 - Every push to `main`, pull request, or manual CI run builds
-  `WakeBranch-ci.zip` as a GitHub Actions artifact retained for 14 days.
+  `WakeBranch-ci-macos-universal.dmg` as a GitHub Actions artifact retained for
+  14 days.
 - Every valid version tag publishes
-  `WakeBranch-MAJOR.MINOR.PATCH-macos-universal.zip` and its `.sha256` file as
+  `WakeBranch-MAJOR.MINOR.PATCH-macos-universal.dmg` and its `.sha256` file as
   permanent GitHub Release downloads.
 
-Both contain an Apple silicon and Intel app with an ad-hoc code signature. The
+Each DMG contains an Apple silicon and Intel app plus an Applications shortcut
+for normal drag-to-install behavior. The app has an ad-hoc code signature. The
 version-tag workflow additionally publishes GitHub build provenance tied to the
 repository, tagged commit, and workflow run.
 
@@ -26,6 +28,14 @@ macOS may block the downloaded app on first launch. After verifying the
 checksum and provenance, users who trust the release can open **System Settings
 → Privacy & Security** and select **Open Anyway**. Apple documents this process
 in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
+
+The README also gives a direct terminal path after the user drags WakeBranch to
+Applications and verifies the release:
+
+```sh
+sudo xattr -dr com.apple.quarantine /Applications/WakeBranch.app
+open /Applications/WakeBranch.app
+```
 
 Building with `make install` is an alternative for users who prefer to compile
 the tagged source themselves.
@@ -53,7 +63,7 @@ No repository secrets are required.
    make build
    VERSION=1.0.0 ./scripts/package-release.sh
    cd build/dist
-   shasum -a 256 -c WakeBranch-1.0.0-macos-universal.zip.sha256
+   shasum -a 256 -c WakeBranch-1.0.0-macos-universal.dmg.sha256
    ```
 
 3. Confirm the installed app transitions between waiting and active states.
@@ -69,16 +79,14 @@ No repository secrets are required.
 7. Watch the Release workflow through tests, universal build, bundle
    verification, checksum generation, provenance attestation, and GitHub
    Release publication.
-8. Download the public archive and checksum into the same directory, then
+8. Download the public disk image and checksum into the same directory, then
    verify:
 
    ```sh
-   shasum -a 256 -c WakeBranch-1.0.0-macos-universal.zip.sha256
-   gh attestation verify WakeBranch-1.0.0-macos-universal.zip \
+   shasum -a 256 -c WakeBranch-1.0.0-macos-universal.dmg.sha256
+   hdiutil verify WakeBranch-1.0.0-macos-universal.dmg
+   gh attestation verify WakeBranch-1.0.0-macos-universal.dmg \
      --repo KodyDennon/WakeBranch
-   unzip WakeBranch-1.0.0-macos-universal.zip
-   codesign --verify --deep --strict --verbose=2 WakeBranch.app
-   lipo WakeBranch.app/Contents/MacOS/WakeBranch -verify_arch arm64 x86_64
    ```
 
 ## Local release rehearsal
