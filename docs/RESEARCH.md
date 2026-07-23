@@ -37,14 +37,17 @@ macOS System Settings.
 
 ## Distribution
 
-Apple's direct-distribution path requires a Developer ID Application signature,
-hardened runtime, secure timestamp, and notarization. The release workflow uses
-`notarytool`, staples the ticket, and verifies the finished app with Gatekeeper.
-Ad-hoc local builds are explicitly labeled development builds.
+Apple's frictionless direct-distribution path uses a paid Developer ID
+Application signature and notarization. WakeBranch is intentionally distributed
+without that paid identity: tagged releases are ad-hoc signed, checksummed, and
+attested by GitHub. macOS can therefore require the user to approve the app in
+Privacy & Security before first launch. Apple documents this manual override
+for apps from unknown developers.
 
 - [Signing Mac software with Developer ID — Apple Developer](https://developer.apple.com/developer-id/)
 - [Notarizing macOS software before distribution — Apple Developer](https://developer.apple.com/documentation/security/notarizing-macos-software-before-distribution)
 - [Customizing the notarization workflow — Apple Developer](https://developer.apple.com/documentation/security/customizing-the-notarization-workflow)
+- [Open a Mac app from an unknown developer — Apple Support](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac)
 
 GitHub artifact attestations provide verifiable build provenance tying an
 artifact to its workflow, repository, commit, and event.
@@ -92,5 +95,6 @@ than general trigger engines by activating only for supported editor builds.
 - Hold no assertion when the editor is absent or watching is paused.
 - Require no protected permissions or privileged helper.
 - Keep the app offline and dependency-free.
-- Publish only Developer ID-signed, notarized, checksummed releases.
+- Publish reproducible, ad-hoc-signed releases with checksums and provenance.
+- State the missing Apple identity and first-launch warning plainly.
 - Use original branding and a plain compatibility disclaimer.

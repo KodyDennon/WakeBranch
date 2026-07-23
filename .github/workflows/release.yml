@@ -16,9 +16,9 @@ concurrency:
 
 jobs:
   release:
-    name: Sign, notarize, and publish
+    name: Build and publish
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 20
 
     steps:
       - name: Check out repository
@@ -42,84 +42,18 @@ jobs:
           make lint
           make test
 
-      - name: Require release credentials
-        env:
-          CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
-          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
-          SIGNING_IDENTITY: ${{ secrets.DEVELOPER_ID_APPLICATION }}
-          NOTARY_KEY: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
-          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
-          NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
-        run: |
-          for value in \
-            "$CERTIFICATE" \
-            "$CERTIFICATE_PASSWORD" \
-            "$KEYCHAIN_PASSWORD" \
-            "$SIGNING_IDENTITY" \
-            "$NOTARY_KEY" \
-            "$NOTARY_KEY_ID" \
-            "$NOTARY_ISSUER_ID"
-          do
-            if [[ -z "$value" ]]; then
-              echo "A required Apple release secret is missing." >&2
-              exit 1
-            fi
-          done
-
-      - name: Import Developer ID certificate
-        env:
-          CERTIFICATE_BASE64: ${{ secrets.APPLE_CERTIFICATE_BASE64 }}
-          CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          KEYCHAIN_PASSWORD: ${{ secrets.APPLE_KEYCHAIN_PASSWORD }}
-        run: |
-          certificate_path="$RUNNER_TEMP/developer-id.p12"
-          keychain_path="$RUNNER_TEMP/wakebranch-signing.keychain-db"
-
-          echo "$CERTIFICATE_BASE64" | base64 -D > "$certificate_path"
-          security create-keychain -p "$KEYCHAIN_PASSWORD" "$keychain_path"
-          security set-keychain-settings -lut 21600 "$keychain_path"
-          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$keychain_path"
-          security import "$certificate_path" \
-            -P "$CERTIFICATE_PASSWORD" \
-            -A \
-            -t cert \
-            -f pkcs12 \
-            -k "$keychain_path"
-          security list-keychains -d user -s "$keychain_path"
-          security set-key-partition-list \
-            -S apple-tool:,apple: \
-            -k "$KEYCHAIN_PASSWORD" \
-            "$keychain_path"
-
-      - name: Write notarization API key
-        env:
-          NOTARY_KEY_BASE64: ${{ secrets.APPLE_NOTARY_KEY_BASE64 }}
-          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
-        run: |
-          key_path="$RUNNER_TEMP/AuthKey_$NOTARY_KEY_ID.p8"
-          echo "$NOTARY_KEY_BASE64" | base64 -D > "$key_path"
-          chmod 600 "$key_path"
-          echo "NOTARY_KEY_PATH=$key_path" >> "$GITHUB_ENV"
-
-      - name: Build signed universal app
+      - name: Build universal app
         env:
           VERSION: ${{ steps.version.outputs.value }}
           BUILD_NUMBER: ${{ github.run_number }}
-          SIGNING_IDENTITY: ${{ secrets.DEVELOPER_ID_APPLICATION }}
         run: ./scripts/build-app.sh
 
-      - name: Verify Developer ID signature
+      - name: Verify app bundle
         run: |
           codesign --verify --deep --strict --verbose=2 build/WakeBranch.app
-          codesign --display --verbose=4 build/WakeBranch.app
           lipo build/WakeBranch.app/Contents/MacOS/WakeBranch -verify_arch arm64 x86_64
-
-      - name: Notarize and staple
-        env:
-          NOTARY_KEY_ID: ${{ secrets.APPLE_NOTARY_KEY_ID }}
-          NOTARY_ISSUER_ID: ${{ secrets.APPLE_NOTARY_ISSUER_ID }}
-        run: ./scripts/notarize.sh build/WakeBranch.app
+          plutil -lint build/WakeBranch.app/Contents/Info.plist
+          plutil -lint build/WakeBranch.app/Contents/Resources/PrivacyInfo.xcprivacy
 
       - name: Package release
         env:
@@ -137,8 +71,9 @@ jobs:
           VERSION: ${{ steps.version.outputs.value }}
         run: |
           gh release create "$GITHUB_REF_NAME" \
-            "build/dist/WakeBranch-$VERSION-macos-universal.zip" \
-            "build/dist/WakeBranch-$VERSION-macos-universal.zip.sha256" \
+            "build/dist/WakeBranch-$VERSION-macos-universal.zip#WakeBranch for macOS (Apple silicon + Intel)" \
+            "build/dist/WakeBranch-$VERSION-macos-universal.zip.sha256#SHA-256 checksum" \
             --verify-tag \
             --generate-notes \
+            --notes "WakeBranch is free, open-source software. This build is ad-hoc signed and is not Apple-notarized, so macOS may ask you to approve it in System Settings > Privacy & Security. Verify the checksum and GitHub provenance before opening it, or build directly from source." \
             --title "WakeBranch $VERSION"

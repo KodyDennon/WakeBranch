@@ -26,9 +26,21 @@ display lit, or install a privileged helper.
 
 ## Install
 
-The release workflow is designed to publish a Developer ID-signed and Apple-
-notarized universal app. Until the first signed release is published, build it
-locally:
+Download the universal `.zip` and `.sha256` file from
+[GitHub Releases](https://github.com/KodyDennon/WakeBranch/releases), then verify
+the checksum before opening it:
+
+```sh
+shasum -a 256 -c WakeBranch-1.0.0-macos-universal.zip.sha256
+```
+
+WakeBranch is free and open source, and release builds are intentionally not
+Developer ID-signed or Apple-notarized. On first launch, macOS may block the
+app as coming from an unidentified developer. After verifying the checksum and
+repository provenance, use **System Settings → Privacy & Security → Open
+Anyway** if you trust the build.
+
+You can also build and install directly from source:
 
 ```sh
 git clone https://github.com/KodyDennon/WakeBranch.git
@@ -66,14 +78,14 @@ supported editor builds. It does not inspect projects, files, windows, terminal
 contents, keystrokes, or network traffic. See [PRIVACY.md](PRIVACY.md) and
 [SECURITY.md](SECURITY.md).
 
-Official releases must pass tests, formatting checks, universal-architecture
-verification, hardened-runtime signing, Apple notarization, Gatekeeper
-assessment, SHA-256 generation, and GitHub artifact attestation. Local builds
-are ad-hoc signed and are intended for development only.
+Release builds must pass tests, formatting checks, universal-architecture and
+bundle verification, SHA-256 generation, and GitHub artifact attestation. The
+app receives a local ad-hoc code signature so macOS can verify its bundle has
+not changed, but that signature does not identify an Apple-registered developer.
 
 CI also packages an ad-hoc-signed `WakeBranch-ci.zip` artifact on every push to
 `main`, pull request, or manual workflow run. Version tags publish the permanent
-signed and notarized download; see [the release runbook](docs/RELEASING.md).
+release download; see [the release runbook](docs/RELEASING.md).
 
 ## Development
 

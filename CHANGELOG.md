@@ -13,7 +13,7 @@ changes are recorded here.
 - Launch-at-login control using `SMAppService`.
 - Universal Apple silicon and Intel application builds.
 - Swift Package Manager project and XCTest coverage.
-- Developer ID signing, notarization, checksum, and provenance release workflow.
+- Free release workflow with universal archives, checksums, and GitHub provenance.
 
 ## [0.1.0] - Unreleased
 

@@ -5,7 +5,6 @@ PROJECT_DIR="${0:A:h:h}"
 BUILD_ROOT="${BUILD_ROOT:-$PROJECT_DIR/build}"
 APP_DIR="$BUILD_ROOT/WakeBranch.app"
 CONTENTS_DIR="$APP_DIR/Contents"
-SIGNING_IDENTITY="${SIGNING_IDENTITY:--}"
 
 if [[ -n "${VERSION:-}" ]]; then
     APP_VERSION="$VERSION"
@@ -45,16 +44,7 @@ ditto "$PROJECT_DIR/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
 plutil -replace CFBundleShortVersionString -string "$APP_VERSION" "$CONTENTS_DIR/Info.plist"
 plutil -replace CFBundleVersion -string "$BUILD_NUMBER" "$CONTENTS_DIR/Info.plist"
 
-if [[ "$SIGNING_IDENTITY" == "-" ]]; then
-    codesign --force --sign - "$APP_DIR"
-else
-    codesign \
-        --force \
-        --options runtime \
-        --timestamp \
-        --sign "$SIGNING_IDENTITY" \
-        "$APP_DIR"
-fi
+codesign --force --sign - "$APP_DIR"
 
 codesign --verify --deep --strict --verbose=2 "$APP_DIR"
 lipo "$CONTENTS_DIR/MacOS/WakeBranch" -verify_arch arm64 x86_64

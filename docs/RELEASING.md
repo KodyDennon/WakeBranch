@@ -1,45 +1,61 @@
 # Release runbook
 
-Official releases are built by `.github/workflows/release.yml` from annotated or
-lightweight tags matching `vMAJOR.MINOR.PATCH`.
+Official releases are built by `.github/workflows/release.yml` from tags matching
+`vMAJOR.MINOR.PATCH`. The workflow uses only GitHub-hosted infrastructure and
+does not require an Apple Developer Program membership or Apple secrets.
 
-## Download paths
+## What users can download
 
 - Every push to `main`, pull request, or manual CI run builds
-  `WakeBranch-ci.zip` as a GitHub Actions artifact retained for 14 days. This is
-  an ad-hoc-signed development build for testing.
-- Every valid `vMAJOR.MINOR.PATCH` tag builds
+  `WakeBranch-ci.zip` as a GitHub Actions artifact retained for 14 days.
+- Every valid version tag publishes
   `WakeBranch-MAJOR.MINOR.PATCH-macos-universal.zip` and its `.sha256` file as
-  permanent GitHub Release downloads. The workflow will publish them only after
-  Developer ID signing, Apple notarization, ticket stapling, Gatekeeper
-  assessment, and provenance attestation succeed.
+  permanent GitHub Release downloads.
 
-## One-time setup
+Both contain an Apple silicon and Intel app with an ad-hoc code signature. The
+version-tag workflow additionally publishes GitHub build provenance tied to the
+repository, tagged commit, and workflow run.
 
-1. Enroll in the Apple Developer Program.
-2. Create and export a **Developer ID Application** certificate as a password-
-   protected `.p12` file.
-3. Create an App Store Connect API key with notarization access and download
-   its `.p8` file.
-4. Enable GitHub private vulnerability reporting and artifact attestations.
-5. Add these GitHub Actions secrets:
+## Why macOS displays a warning
 
-| Secret | Value |
-|---|---|
-| `APPLE_CERTIFICATE_BASE64` | Base64-encoded Developer ID `.p12` |
-| `APPLE_CERTIFICATE_PASSWORD` | Password used to export the `.p12` |
-| `APPLE_KEYCHAIN_PASSWORD` | Random CI-only temporary keychain password |
-| `DEVELOPER_ID_APPLICATION` | Full signing identity shown by `security find-identity` |
-| `APPLE_NOTARY_KEY_BASE64` | Base64-encoded App Store Connect `.p8` |
-| `APPLE_NOTARY_KEY_ID` | App Store Connect API key ID |
-| `APPLE_NOTARY_ISSUER_ID` | App Store Connect issuer ID |
+WakeBranch is free and open source and does not use a paid Developer ID
+certificate or Apple's notarization service. An ad-hoc signature checks bundle
+integrity but does not establish an Apple-registered developer identity.
 
-Never store Apple credentials in the repository or a release artifact.
+macOS may block the downloaded app on first launch. After verifying the
+checksum and provenance, users who trust the release can open **System Settings
+→ Privacy & Security** and select **Open Anyway**. Apple documents this process
+in [Open a Mac app from an unknown developer](https://support.apple.com/guide/mac-help/open-a-mac-app-from-an-unknown-developer-mh40616/mac).
+
+Building with `make install` is an alternative for users who prefer to compile
+the tagged source themselves.
+
+## One-time GitHub setup
+
+1. Create the public `KodyDennon/WakeBranch` repository.
+2. Push `main` and confirm the CI workflow succeeds.
+3. Enable GitHub private vulnerability reporting.
+4. Keep Actions permissions enabled for artifact attestations and release
+   creation. The workflow requests only `contents`, `id-token`, and
+   `attestations` permissions.
+5. Optionally enable immutable releases after the first successful release.
+
+No repository secrets are required.
 
 ## Release checklist
 
 1. Update `CHANGELOG.md` and move Unreleased entries to the new version/date.
-2. Run `make lint`, `make test`, and `make build` on the current main branch.
+2. Run the full local gate:
+
+   ```sh
+   make lint
+   make test
+   make build
+   VERSION=1.0.0 ./scripts/package-release.sh
+   cd build/dist
+   shasum -a 256 -c WakeBranch-1.0.0-macos-universal.zip.sha256
+   ```
+
 3. Confirm the installed app transitions between waiting and active states.
 4. Confirm the display is still permitted to sleep.
 5. Review the diff and merge through CI.
@@ -50,29 +66,30 @@ Never store Apple credentials in the repository or a release artifact.
    git push origin v1.0.0
    ```
 
-7. Watch the Release workflow through signing, notarization, Gatekeeper
-   assessment, checksum generation, provenance attestation, and GitHub Release
-   publication.
-8. Download the public archive on a separate Mac or clean user account and
+7. Watch the Release workflow through tests, universal build, bundle
+   verification, checksum generation, provenance attestation, and GitHub
+   Release publication.
+8. Download the public archive and checksum into the same directory, then
    verify:
 
    ```sh
    shasum -a 256 -c WakeBranch-1.0.0-macos-universal.zip.sha256
    gh attestation verify WakeBranch-1.0.0-macos-universal.zip \
      --repo KodyDennon/WakeBranch
-   spctl --assess --type execute --verbose=2 WakeBranch.app
-   xcrun stapler validate WakeBranch.app
+   unzip WakeBranch-1.0.0-macos-universal.zip
+   codesign --verify --deep --strict --verbose=2 WakeBranch.app
+   lipo WakeBranch.app/Contents/MacOS/WakeBranch -verify_arch arm64 x86_64
    ```
 
 ## Local release rehearsal
 
-A local rehearsal produces an ad-hoc-signed archive. It validates packaging but
-is not an official distributable release:
+The exact application and packaging scripts used by GitHub can be rehearsed
+locally:
 
 ```sh
 VERSION=1.0.0 BUILD_NUMBER=1 ./scripts/build-app.sh
 VERSION=1.0.0 ./scripts/package-release.sh
 ```
 
-The release workflow intentionally fails when signing or notarization secrets
-are absent. It never silently publishes an unsigned fallback.
+The release workflow contains no paid signing fallback, certificate import,
+notarization upload, or hidden credential requirement.
