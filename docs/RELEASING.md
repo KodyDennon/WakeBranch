@@ -3,6 +3,17 @@
 Official releases are built by `.github/workflows/release.yml` from annotated or
 lightweight tags matching `vMAJOR.MINOR.PATCH`.
 
+## Download paths
+
+- Every push to `main`, pull request, or manual CI run builds
+  `WakeBranch-ci.zip` as a GitHub Actions artifact retained for 14 days. This is
+  an ad-hoc-signed development build for testing.
+- Every valid `vMAJOR.MINOR.PATCH` tag builds
+  `WakeBranch-MAJOR.MINOR.PATCH-macos-universal.zip` and its `.sha256` file as
+  permanent GitHub Release downloads. The workflow will publish them only after
+  Developer ID signing, Apple notarization, ticket stapling, Gatekeeper
+  assessment, and provenance attestation succeed.
+
 ## One-time setup
 
 1. Enroll in the Apple Developer Program.

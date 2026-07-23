@@ -71,6 +71,10 @@ verification, hardened-runtime signing, Apple notarization, Gatekeeper
 assessment, SHA-256 generation, and GitHub artifact attestation. Local builds
 are ad-hoc signed and are intended for development only.
 
+CI also packages an ad-hoc-signed `WakeBranch-ci.zip` artifact on every push to
+`main`, pull request, or manual workflow run. Version tags publish the permanent
+signed and notarized download; see [the release runbook](docs/RELEASING.md).
+
 ## Development
 
 Requirements: macOS 13 or later and the current stable Xcode command-line
