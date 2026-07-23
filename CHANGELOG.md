@@ -5,6 +5,8 @@ changes are recorded here.
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-07-23
+
 ### Added
 
 - Native menu-bar status for active, waiting, paused, and error states.
@@ -14,7 +16,3 @@ changes are recorded here.
 - Universal Apple silicon and Intel application builds.
 - Swift Package Manager project and XCTest coverage.
 - Free release workflow with installable universal DMGs, checksums, and GitHub provenance.
-
-## [0.1.0] - Unreleased
-
-Initial public release candidate.

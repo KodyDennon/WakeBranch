@@ -31,7 +31,7 @@ Download the universal `.dmg` installer and `.sha256` file from
 the checksum:
 
 ```sh
-shasum -a 256 -c WakeBranch-1.0.0-macos-universal.dmg.sha256
+shasum -a 256 -c WakeBranch-0.1.0-macos-universal.dmg.sha256
 ```
 
 Open the DMG and drag **WakeBranch** onto the **Applications** shortcut. Because
